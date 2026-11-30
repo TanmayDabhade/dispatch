@@ -17,6 +17,12 @@ APFS
 apikey
 Applebot
 appliable
+AQYBJ
+NSUTF
+libexec
+mountpoint
+noautoopen
+nobrowse
 argmax
 arrayish
 ASKPASS
@@ -50,6 +56,7 @@ bodyless
 braindump
 browserslistrc
 bunfig
+bunfs
 bunx
 bytewise
 cacheinfo
@@ -85,6 +92,7 @@ codesigning
 colour
 colouring
 colours
+comingin
 comand
 commitish
 committerdate
@@ -217,6 +225,7 @@ glassmorphism
 globjoin
 glyphed
 gnueabihf
+goingout
 gopd
 gpgsign
 gpui
@@ -367,6 +376,7 @@ Norte
 nosniff
 nosuch
 NOSYSTEM
+notarytool
 notekind
 noul
 Novak
@@ -805,6 +815,7 @@ maría
 middots
 minlen
 multigraph
+multishells
 nandu
 neighbouring
 nodesep
