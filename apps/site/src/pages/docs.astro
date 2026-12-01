@@ -195,6 +195,14 @@ dispatch-core project link --machine team --project <project> \\
             with each one's task and state, and your agent can message one of them.
           </li>
           <li>
+            Ask another agent a question and wait for its answer with <code>msg_ask</code> and{' '}
+            <code>msg_wait</code>. A message can carry a deadline.
+          </li>
+          <li>
+            Say what its session is for with <code>session_purpose</code>, and find other agents by
+            what they are for with <code>agent_list</code>.
+          </li>
+          <li>
             Ask you a question or for an approval. It waits under <strong>Needs you</strong> until
             you answer.
           </li>
@@ -339,6 +347,13 @@ dispatch-core project link --machine team --project <project> \\
           between teammates are sealed end to end, and each one names who sent it from the team's
           signed device list, so nobody can write as someone else. Replies come back to whoever
           wrote.
+        </p>
+        <p>
+          A message reaches a running agent while it works: Claude Code hears it at its next tool
+          call and Codex when its turn ends, and an idle run starts a turn to answer. Words from
+          outside your core arrive fenced off, so a message never reads as an instruction from you.
+          Mail between teammates needs everyone on the project on 1.0.1; until then it waits and
+          says who must update.
         </p>
 
 <h2 id="core">The core</h2>
