@@ -36,6 +36,7 @@ import { useOverseer } from '../../src/useOverseer';
 const OUTCOME_TONE = {
   applied: 'green',
   allowed: 'green',
+  answered: 'green',
   denied: 'gray',
   failed: 'red',
 } as const;
