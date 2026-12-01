@@ -17,6 +17,12 @@ APFS
 apikey
 Applebot
 appliable
+AQYBJ
+NSUTF
+libexec
+mountpoint
+noautoopen
+nobrowse
 argmax
 arrayish
 ASKPASS
@@ -86,6 +92,7 @@ codesigning
 colour
 colouring
 colours
+comingin
 comand
 commitish
 committerdate
@@ -217,8 +224,10 @@ glassmorphism
 globjoin
 glyphed
 gnueabihf
+goingout
 gopd
 gpgsign
+gpui
 granularities
 greppable
 grpcurl
@@ -364,6 +373,7 @@ Norte
 nosniff
 nosuch
 NOSYSTEM
+notarytool
 notekind
 noul
 Novak
