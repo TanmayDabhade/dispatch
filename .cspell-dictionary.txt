@@ -212,6 +212,7 @@ gesturechange
 gestureend
 gesturestart
 getcwd
+ghostty
 GHSA
 Ghsas
 gifsicle
@@ -251,6 +252,8 @@ headphnes
 healthcheck
 healthz
 hexdigit
+herdr
+herdrdev
 HIDEABLE
 hjkmnp
 hookable
@@ -390,6 +393,7 @@ oneline
 ONLCR
 opencode
 openharmony
+openrpc
 opping
 organised
 osascript
@@ -524,6 +528,7 @@ Sätteri
 scandir
 scannability
 schedulable
+schemars
 scim
 screenful
 screenshotted
