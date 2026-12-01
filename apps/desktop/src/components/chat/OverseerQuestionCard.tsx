@@ -28,7 +28,7 @@ const EMPTY: Draft = { picked: [], otherOn: false, other: '' };
  * "Other" last. Empty when the question has no answer yet (Other picked but
  * still blank counts as none).
  */
-export function draftAnswer(draft: Draft): string {
+function draftAnswer(draft: Draft): string {
   const other = draft.otherOn ? draft.other.trim() : '';
   if (draft.otherOn && other === '') return '';
   return [...draft.picked, ...(other === '' ? [] : [other])].join(', ');

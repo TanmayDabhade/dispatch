@@ -80,7 +80,7 @@ export interface OverseerBus {
 }
 
 /** One question the overseer asks on the bus, of one human. */
-export interface OverseerBusQuestion {
+interface OverseerBusQuestion {
   /** Who is asked: the conversation's owner. Only their answer counts. */
   to: Address;
   conversation: string;
@@ -91,7 +91,7 @@ export interface OverseerBusQuestion {
 }
 
 /** An answer to a question the overseer asked: who, the choice, and the text. */
-export interface OverseerBusAnswer {
+interface OverseerBusAnswer {
   questionId: string;
   from: Address;
   body: string;
@@ -99,7 +99,7 @@ export interface OverseerBusAnswer {
 }
 
 /** The `data` an overseer question carries, so a client can find its conversation. */
-export interface OverseerQuestionData {
+interface OverseerQuestionData {
   overseerQuestion: { conversation: string; requestId: string; index: number };
 }
 

@@ -54,14 +54,14 @@ export const OVERSEER_TOOL_PREFIX = `mcp__${SERVER_NAME}__`;
 // CLI, so an SDK session gets its answers only from the permission handler:
 // canUseTool returns the call allowed with `answers` (keyed by question text)
 // merged into its input, which the tool then reports to the model.
-export const ASK_USER_QUESTION = 'AskUserQuestion';
+const ASK_USER_QUESTION = 'AskUserQuestion';
 
 /**
  * Reads AskUserQuestion's input into OverseerQuestions, or null when it is not
  * the shape the tool takes (the CLI validates it first; this guards a schema
  * change). Option descriptions default to empty rather than failing a call.
  */
-export function askUserQuestionsOf(input: unknown): OverseerQuestion[] | null {
+function askUserQuestionsOf(input: unknown): OverseerQuestion[] | null {
   const raw = (input as { questions?: unknown } | null)?.questions;
   if (!Array.isArray(raw) || raw.length === 0) return null;
   const questions: OverseerQuestion[] = [];
