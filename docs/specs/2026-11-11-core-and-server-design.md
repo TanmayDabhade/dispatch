@@ -425,7 +425,7 @@ had.
 Every core seals what it sends with the team's key before it leaves the machine,
 and opens what it receives.
 
-**What the host can and cannot see**
+#### What the host can and cannot see
 
 | Cannot see                                             | Can see                                        |
 | ------------------------------------------------------ | ---------------------------------------------- |
@@ -450,7 +450,7 @@ every core    opens it, applies the rules to seq 4101 (alice's claim) then 4102
 line records the team's rules version; a core older than it reads but does not
 write until it updates.
 
-**Keys**
+#### Keys
 
 - **A team key per epoch**, held only by member devices. Content is sealed with
   the current epoch's key.
