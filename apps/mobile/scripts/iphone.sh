@@ -88,6 +88,12 @@ pbxproj="$ios/Dispatch.xcodeproj/project.pbxproj"
 if ! grep -q 'PRODUCT_MODULE_NAME' "$pbxproj"; then
   perl -0pi -e 's/(\n(\s*)PRODUCT_NAME = Dispatch;)/$1\n$2PRODUCT_MODULE_NAME = DispatchApp;/g' "$pbxproj"
 fi
+# Expo finds its native modules (ExpoAsset, ExpoConstants...) as
+# <module>.ExpoModulesProvider, taking the module from the executable name
+# unless told otherwise; without this the app starts on a blank screen.
+plist="$ios/Dispatch/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :ExpoModulesProviderModuleName DispatchApp" "$plist" 2>/dev/null ||
+  /usr/libexec/PlistBuddy -c "Add :ExpoModulesProviderModuleName string DispatchApp" "$plist"
 
 # The signing team: asked for, else the one picked in Xcode for this project,
 # else the team of an Apple Development certificate in the keychain.
