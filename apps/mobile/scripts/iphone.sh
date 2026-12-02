@@ -95,6 +95,10 @@ plist="$ios/Dispatch/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :ExpoModulesProviderModuleName DispatchApp" "$plist" 2>/dev/null ||
   /usr/libexec/PlistBuddy -c "Add :ExpoModulesProviderModuleName string DispatchApp" "$plist"
 
+# The home-screen icon, the desktop app's, from assets/icon.png (app.json's
+# icon, which a fresh prebuild also uses).
+cp "$here/assets/icon.png" "$ios/Dispatch/Images.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"
+
 # The signing team: asked for, else the one picked in Xcode for this project,
 # else the team of an Apple Development certificate in the keychain.
 team="${DISPATCH_TEAM:-}"
