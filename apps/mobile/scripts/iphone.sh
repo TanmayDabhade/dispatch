@@ -43,8 +43,12 @@ except Exception:
     devices = []
 def ok(d):
     h, c = d.get("hardwareProperties", {}), d.get("connectionProperties", {})
+    # A paired phone that is plugged in or on the network; its tunnel stays
+    # "disconnected" until something uses it, and Xcode opens it on demand.
     return (h.get("platform") == "iOS" and h.get("deviceType") == "iPhone"
-            and c.get("tunnelState") == "connected")
+            and c.get("pairingState") == "paired"
+            and c.get("tunnelState") in ("connected", "disconnected")
+            and c.get("transportType") is not None)
 for d in sorted(filter(ok, devices),
                 key=lambda d: d["connectionProperties"].get("transportType") != "wired"):
     h, p = d["hardwareProperties"], d.get("deviceProperties", {})
@@ -76,6 +80,14 @@ if ! cmp -s "$ios/Podfile.lock" "$ios/Pods/Manifest.lock"; then
   (cd "$ios" && pod install >/dev/null)
 fi
 [ -f "$ios/.xcode.env.local" ] || echo "export NODE_BINARY=$(command -v node)" >"$ios/.xcode.env.local"
+
+# The app's Swift module would take its product name, Dispatch, which is also
+# Apple's Grand Central Dispatch module: Swift then reports a module cycle.
+# ios/ is generated, so give the app target its own module name here.
+pbxproj="$ios/Dispatch.xcodeproj/project.pbxproj"
+if ! grep -q 'PRODUCT_MODULE_NAME' "$pbxproj"; then
+  perl -0pi -e 's/(\n(\s*)PRODUCT_NAME = Dispatch;)/$1\n$2PRODUCT_MODULE_NAME = DispatchApp;/g' "$pbxproj"
+fi
 
 # The signing team: asked for, else the one picked in Xcode for this project,
 # else the team of an Apple Development certificate in the keychain.
