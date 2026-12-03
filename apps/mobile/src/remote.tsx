@@ -1,20 +1,14 @@
 import {
   type ApiClient,
   connectEvents,
-  createApiClient,
   type ServerEvent,
 } from '@dispatch/client';
 import {
-  fromBase64Url,
   type PairingOffer,
-  publicKeyOf,
-  type RelaySocket,
-  RemoteConnection,
+  type RemoteConnection,
   type RemoteStatus,
   toBase64Url,
 } from '@dispatch/remote';
-import { getRandomBytes } from 'expo-crypto';
-import * as SecureStore from 'expo-secure-store';
 import {
   createContext,
   type ReactNode,
@@ -29,12 +23,19 @@ import { AppState } from 'react-native';
 
 import { refusalText, type SettledStatus } from './connection';
 import {
+  clientFor,
+  connectionFor,
+  DAEMON,
+  newPhoneSecret,
+  readMacs,
+  writeMacs,
+} from './link';
+import {
   activeMac,
   addMac,
   EMPTY,
   type MacList,
   type Paired,
-  parseMacList,
   removeMac,
   selectMac,
 } from './macs';
@@ -42,13 +43,7 @@ import {
 // The one link to the paired Mac. Every request and the event stream go
 // through a RemoteConnection: end-to-end encrypted, through the relay, with
 // no token on the phone. What is kept is this phone's X25519 key and the
-// daemon's, in the keychain, readable only on this device while unlocked.
-
-// Every paired Mac's keys and which one is in use (src/macs.ts). Builds
-// that knew one Mac wrote it under v1; parseMacList still reads that.
-const STORE_KEY = 'dispatch.pairing.v1';
-/** Requests name the daemon by path only; the tunnel ignores the origin. */
-const DAEMON = 'dispatch-remote://daemon';
+// daemon's, in the keychain, on this device only (src/link.ts).
 
 interface RemoteValue {
   /** False until the keychain has been read. */
@@ -76,36 +71,6 @@ interface RemoteValue {
 
 const RemoteContext = createContext<RemoteValue | null>(null);
 
-const random = (length: number) => getRandomBytes(length);
-const socket = (url: string) => new WebSocket(url) as unknown as RelaySocket;
-
-async function readMacs(): Promise<MacList> {
-  return parseMacList(await SecureStore.getItemAsync(STORE_KEY));
-}
-
-function writeMacs(list: MacList): Promise<void> {
-  if (list.macs.length === 0) return SecureStore.deleteItemAsync(STORE_KEY);
-  return SecureStore.setItemAsync(STORE_KEY, JSON.stringify(list), {
-    keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-  });
-}
-
-function connectionFor(
-  paired: Paired,
-  pairing?: { offerId: string; code: Uint8Array; name: string }
-): RemoteConnection {
-  const secretKey = fromBase64Url(paired.phoneSecret);
-  return new RemoteConnection({
-    relay: paired.relay,
-    daemonId: paired.daemonId,
-    daemonKey: fromBase64Url(paired.daemonKey),
-    phone: { secretKey, publicKey: publicKeyOf(secretKey) },
-    ...(pairing === undefined ? {} : { pairing }),
-    createWebSocket: socket,
-    random,
-  });
-}
-
 export function RemoteProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const [list, setList] = useState<MacList>(EMPTY);
@@ -125,6 +90,9 @@ export function RemoteProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void readMacs().then((stored) => {
+      // Rewrites the keys under today's keychain setting (src/link.ts), so a
+      // phone paired by an earlier build can check in the background too.
+      if (stored.macs.length > 0) void writeMacs(stored);
       setList(stored);
       const mac = activeMac(stored);
       if (mac !== null) setConnection(connectionFor(mac));
@@ -161,12 +129,7 @@ export function RemoteProvider({ children }: { children: ReactNode }) {
   }, [connection, setStatus]);
 
   const client = useMemo(
-    () =>
-      connection === null
-        ? null
-        : createApiClient(DAEMON, undefined, {
-            fetch: connection.fetch as typeof fetch,
-          }),
+    () => (connection === null ? null : clientFor(connection)),
     [connection]
   );
 
@@ -184,12 +147,10 @@ export function RemoteProvider({ children }: { children: ReactNode }) {
         daemonId: offer.daemonId,
         daemonKey: toBase64Url(offer.daemonKey),
         daemonName: offer.name,
-        phoneSecret: toBase64Url(random(32)),
+        phoneSecret: toBase64Url(newPhoneSecret()),
       };
       const trial = connectionFor(next, {
-        offerId: offer.offerId,
-        code: offer.code,
-        name: deviceName,
+        pairing: { offerId: offer.offerId, code: offer.code, name: deviceName },
       });
       await new Promise<void>((resolve, reject) => {
         const timer = setTimeout(() => {
