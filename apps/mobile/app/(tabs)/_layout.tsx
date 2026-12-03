@@ -6,7 +6,7 @@ import botIcon from '../../assets/icons/bot.png';
 import gitMergeIcon from '../../assets/icons/git-merge.png';
 import historyIcon from '../../assets/icons/history.png';
 import inboxIcon from '../../assets/icons/inbox.png';
-import laptopIcon from '../../assets/icons/laptop.png';
+import settingsIcon from '../../assets/icons/settings.png';
 import { useLive } from '../../src/live';
 import { font, size, useColours } from '../../src/theme';
 
@@ -38,7 +38,7 @@ const ICONS = {
   runs: tabIcon(historyIcon),
   overseer: tabIcon(botIcon),
   review: tabIcon(gitMergeIcon),
-  mac: tabIcon(laptopIcon),
+  settings: tabIcon(settingsIcon),
 };
 
 export default function TabsLayout() {
@@ -91,7 +91,7 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="settings"
-        options={{ title: 'Mac', tabBarIcon: ICONS.mac }}
+        options={{ title: 'Settings', tabBarIcon: ICONS.settings }}
       />
     </Tabs>
   );
