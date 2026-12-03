@@ -1,5 +1,4 @@
 import { buildOverseerThread } from '@dispatch/client';
-import * as Haptics from 'expo-haptics';
 import { useNavigation } from 'expo-router';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -15,6 +14,7 @@ import {
   View,
 } from 'react-native';
 
+import { buzz } from '../../src/haptics';
 import { Markdown } from '../../src/markdownView';
 import {
   foldTools,
@@ -283,7 +283,7 @@ export default function Overseer() {
   };
 
   const fail = (err: unknown) => {
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    buzz('warning');
     setError(err instanceof Error ? err.message : String(err));
   };
 
@@ -306,15 +306,7 @@ export default function Overseer() {
 
   const decide = (card: OverseerCardRef, yes: boolean) => {
     setError(null);
-    view
-      .decide(card, yes)
-      .then(
-        () =>
-          void Haptics.notificationAsync(
-            Haptics.NotificationFeedbackType.Success
-          ),
-        fail
-      );
+    view.decide(card, yes).then(() => buzz('success'), fail);
   };
 
   return (
