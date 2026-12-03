@@ -2,7 +2,10 @@ import { Redirect, Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
+// Defines the background check before iOS can ask for it (src/background.ts).
+import '../src/background';
 import { useAppFonts } from '../src/fonts';
+import { NotificationWatcher } from '../src/notifications';
 import { RemoteProvider, useRemote } from '../src/remote';
 import { SettingsProvider } from '../src/settings';
 import { font, useColours } from '../src/theme';
@@ -25,6 +28,7 @@ function Gate() {
     return <Redirect href="/pair" />;
   return (
     <>
+      {paired === null ? null : <NotificationWatcher />}
       <Stack
         screenOptions={{
           contentStyle: { backgroundColor: c.bg },
