@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
-import { statusText, useRemote } from '../../src/remote';
+import { statusText } from '../../src/connection';
+import { useRemote } from '../../src/remote';
 import {
   Body,
   Button,
