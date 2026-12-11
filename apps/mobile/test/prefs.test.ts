@@ -17,6 +17,8 @@ describe('stored settings', () => {
       },
       haptics: false,
       appearance: 'dark' as const,
+      startTab: 'overseer' as const,
+      showArchived: true,
     };
     expect(parsePrefs(JSON.stringify(prefs))).toEqual(prefs);
   });
@@ -26,12 +28,16 @@ describe('stored settings', () => {
     expect(prefs.notifications.enabled).toBe(true);
     expect(prefs.notifications.decisions).toBe(true);
     expect(prefs.appearance).toBe('system');
+    expect(prefs.startTab).toBe('index');
+    expect(prefs.showArchived).toBe(false);
   });
 
   test('ignore values of the wrong type, and unreadable text', () => {
-    expect(parsePrefs('{"haptics":"no","appearance":"sepia"}')).toEqual(
-      DEFAULT_PREFS
-    );
+    expect(
+      parsePrefs(
+        '{"haptics":"no","appearance":"sepia","startTab":"pair","showArchived":1}'
+      )
+    ).toEqual(DEFAULT_PREFS);
     expect(parsePrefs('not json')).toEqual(DEFAULT_PREFS);
   });
 });

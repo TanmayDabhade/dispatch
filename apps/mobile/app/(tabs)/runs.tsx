@@ -14,6 +14,7 @@ import { buzz } from '../../src/haptics';
 import { useLive } from '../../src/live';
 import { useRemote } from '../../src/remote';
 import { byRecency, isLive, runStatus, stateText } from '../../src/runs';
+import { useSettings } from '../../src/settings';
 import { font, useColours } from '../../src/theme';
 import {
   ago,
@@ -38,13 +39,13 @@ const READY_SHOWN = 5;
 
 type ReadyTask = Awaited<ReturnType<ApiClient['fetchReadyTaskList']>>[number];
 
-// Archived runs stay reachable from their link but leave the list, as on the
-// desktop's Runs page.
 const loadRuns = async (client: ApiClient) =>
-  (await client.fetchRuns())
-    .filter((run) => run.archivedAt === undefined)
-    .sort(byRecency)
-    .slice(0, 50);
+  (await client.fetchRuns()).sort(byRecency);
+
+/** The newest runs to list. Archived runs stay reachable from their link but
+ *  leave the list, as on the desktop's Runs page, unless Settings asks to
+ *  show them. */
+const SHOWN_RUNS = 50;
 
 const loadReady = (client: ApiClient) => client.fetchReadyTaskList();
 
@@ -107,6 +108,7 @@ export default function Runs() {
   const c = useColours();
   const navigation = useNavigation();
   const { client } = useRemote();
+  const { showArchived } = useSettings().prefs;
   const live = useLive(loadRuns, ['run.changed']);
   const ready = useLive(loadReady, ['task.changed', 'run.changed']);
   const [starting, setStarting] = useState<string | null>(null);
@@ -175,7 +177,9 @@ export default function Runs() {
 
   const queue = ready.data ?? [];
   const more = queue.length - READY_SHOWN;
-  const runs = live.data ?? [];
+  const runs = (live.data ?? [])
+    .filter((run) => showArchived || run.archivedAt === undefined)
+    .slice(0, SHOWN_RUNS);
 
   return (
     <FlatList

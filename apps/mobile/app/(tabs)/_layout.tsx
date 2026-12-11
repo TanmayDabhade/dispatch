@@ -1,9 +1,11 @@
 import type { ApiClient } from '@dispatch/client';
-import { Tabs } from 'expo-router';
+import { router, Tabs, usePathname } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import { type ColorValue, Image } from 'react-native';
 
 import { TAB_ICONS, type TabGlyph } from '../../src/icons';
 import { useLive } from '../../src/live';
+import { useSettings } from '../../src/settings';
 import { font, size, useColours } from '../../src/theme';
 
 interface TabIconProps {
@@ -42,6 +44,19 @@ export default function TabsLayout() {
   // The Needs you count as the tab's badge, in amber: waiting on you.
   const open = useLive(countOpen, ['decisions.changed', 'inbox.changed']);
   const badge = (open.data ?? 0) > 0 ? open.data : undefined;
+
+  // Once per launch, move to the tab Settings › Open to names. Only from the
+  // plain launch route: a notification or link that opened somewhere else
+  // keeps its screen.
+  const { startTab } = useSettings().prefs;
+  const pathname = usePathname();
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    if (pathname === '/' && startTab !== 'index')
+      router.navigate(`/${startTab}`);
+  }, [pathname, startTab]);
   return (
     <Tabs
       screenOptions={{

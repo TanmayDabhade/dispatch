@@ -61,8 +61,10 @@ DISPATCH_REMOTE_RELAY=ws://<your-mac's-ip>:8080 dispatchd
   when there are several; then what the queue merged or failed lately.
 - **Settings:** Tasks, Board, Milestones and Docs to browse; the Mac in use and
   how the link is doing, switching between paired Macs, pairing another and
-  forgetting one; notifications; appearance and haptics; the app's version and
-  relay.
+  forgetting one; notifications; appearance, the tab the app opens on, haptics,
+  and whether the Runs tab lists archived runs; help (report a problem on
+  GitHub, share diagnostics to paste into a report, reset settings); and the
+  app's version, build, iOS version and relay.
   - **Tasks:** every task, searchable, as Open, Done or All. A task shows its
     description, runs and comments; you can comment, start a ready task, or mark
     a draft ready.

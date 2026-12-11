@@ -4,6 +4,11 @@
 
 export type Appearance = 'system' | 'light' | 'dark';
 
+/** The tabs the app can open on, by route name under app/(tabs). */
+export type StartTab = 'index' | 'runs' | 'overseer' | 'review';
+
+const START_TABS: readonly StartTab[] = ['index', 'runs', 'overseer', 'review'];
+
 /** Which kinds of notification the person wants (src/notify.ts). */
 export interface NotifyPrefs {
   decisions: boolean;
@@ -22,6 +27,10 @@ export interface Prefs {
   };
   haptics: boolean;
   appearance: Appearance;
+  /** The tab a launch opens on, unless a notification opened something. */
+  startTab: StartTab;
+  /** List archived runs on the Runs tab too, rather than hiding them. */
+  showArchived: boolean;
 }
 
 /** Notifications start off: iOS asks for permission when the person turns
@@ -37,6 +46,8 @@ export const DEFAULT_PREFS: Prefs = {
   },
   haptics: true,
   appearance: 'system',
+  startTab: 'index',
+  showArchived: false,
 };
 
 const bool = (value: unknown, fallback: boolean): boolean =>
@@ -74,5 +85,9 @@ export function parsePrefs(text: string | null): Prefs {
       v.appearance === 'light' || v.appearance === 'dark'
         ? v.appearance
         : 'system',
+    startTab: START_TABS.includes(v.startTab as StartTab)
+      ? (v.startTab as StartTab)
+      : DEFAULT_PREFS.startTab,
+    showArchived: bool(v.showArchived, DEFAULT_PREFS.showArchived),
   };
 }

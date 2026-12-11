@@ -7,14 +7,17 @@ import '../src/background';
 import { useAppFonts } from '../src/fonts';
 import { NotificationWatcher } from '../src/notifications';
 import { RemoteProvider, useRemote } from '../src/remote';
-import { SettingsProvider } from '../src/settings';
+import { SettingsProvider, useSettings } from '../src/settings';
 import { font, useColours } from '../src/theme';
 
 function Gate() {
   const { loaded, paired } = useRemote();
+  // Settings are read before the tabs mount, so the first frame is already
+  // on the tab and in the appearance the person chose.
+  const settings = useSettings();
   const segments = useSegments();
   const c = useColours();
-  if (!loaded) {
+  if (!loaded || !settings.loaded) {
     return (
       <View
         style={{ flex: 1, justifyContent: 'center', backgroundColor: c.bg }}

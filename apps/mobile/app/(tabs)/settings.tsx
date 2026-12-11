@@ -3,27 +3,45 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   Alert,
+  Image,
+  type ImageSourcePropType,
   Linking,
+  Platform,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Switch,
   Text,
   View,
 } from 'react-native';
 
+import { diagnosticsText, ISSUES_URL, relayHost } from '../../src/about';
 import { backgroundAvailable } from '../../src/background';
 import { statusText } from '../../src/connection';
+import { ROW_ICONS } from '../../src/icons';
 import { resetNews } from '../../src/news';
 import {
   askPermission,
   sendTestNotification,
   usePermission,
 } from '../../src/notifications';
-import type { Appearance, Prefs } from '../../src/prefs';
+import {
+  type Appearance,
+  DEFAULT_PREFS,
+  type Prefs,
+  type StartTab,
+} from '../../src/prefs';
 import { useRemote } from '../../src/remote';
 import { useSettings } from '../../src/settings';
-import { font, size, useColours } from '../../src/theme';
+import {
+  font,
+  radius,
+  size,
+  type Tone,
+  toneColours,
+  useColours,
+} from '../../src/theme';
 import {
   Body,
   Button,
@@ -32,6 +50,7 @@ import {
   Meta,
   Row,
   SectionLabel,
+  Segments,
   Title,
   TitleRow,
   useConnectionView,
@@ -44,17 +63,29 @@ import {
 /** The screens a tap away from here, in the order the desktop's sidebar
  *  lists them. */
 const BROWSE = [
-  { href: '/tasks', title: 'Tasks', about: 'Every task, searchable' },
-  { href: '/board', title: 'Board', about: 'Every task by status' },
+  {
+    href: '/tasks',
+    title: 'Tasks',
+    about: 'Every task, searchable',
+    icon: ROW_ICONS.tasks,
+  },
+  {
+    href: '/board',
+    title: 'Board',
+    about: 'Every task by status',
+    icon: ROW_ICONS.board,
+  },
   {
     href: '/milestones',
     title: 'Milestones',
     about: 'Fan-outs, what landed, what they spent',
+    icon: ROW_ICONS.milestones,
   },
   {
     href: '/docs',
     title: 'Docs',
     about: 'Specs and plans, to read and review',
+    icon: ROW_ICONS.docs,
   },
 ] as const;
 
@@ -94,22 +125,75 @@ function Toggle({
   );
 }
 
+/** An icon in a small tinted square, as iOS Settings marks its rows. */
+function IconTile({
+  source,
+  tone,
+}: {
+  source: ImageSourcePropType;
+  tone: Tone;
+}) {
+  const t = toneColours(useColours(), tone);
+  return (
+    <View style={[s.tile, { backgroundColor: t.soft, borderColor: t.line }]}>
+      <Image source={source} style={[s.tileGlyph, { tintColor: t.ink }]} />
+    </View>
+  );
+}
+
+/** A tappable row: an icon tile, a title with an optional line under it,
+ *  and a chevron when it opens another screen. */
+function LinkRow({
+  icon,
+  tone = 'accent',
+  title,
+  detail,
+  chevron = true,
+  danger = false,
+  onPress,
+}: {
+  icon: ImageSourcePropType;
+  tone?: Tone;
+  title: string;
+  detail?: string;
+  chevron?: boolean;
+  danger?: boolean;
+  onPress: () => void;
+}) {
+  const c = useColours();
+  return (
+    <Pressable
+      accessibilityRole={chevron ? 'link' : 'button'}
+      onPress={onPress}
+      style={({ pressed }) => [s.linkRow, pressed ? { opacity: 0.6 } : null]}
+    >
+      <IconTile source={icon} tone={tone} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[s.label, { color: danger ? c.red : c.text }]}>
+          {title}
+        </Text>
+        {detail === undefined ? null : (
+          <Text style={[s.detail, { color: c.text3 }]}>{detail}</Text>
+        )}
+      </View>
+      {chevron ? <Text style={[s.chevron, { color: c.text3 }]}>›</Text> : null}
+    </Pressable>
+  );
+}
+
 function BrowseSection() {
   return (
     <>
       <SectionLabel>Browse</SectionLabel>
       <Card>
         {BROWSE.map((item) => (
-          <Pressable
+          <LinkRow
             key={item.href}
-            accessibilityRole="link"
+            icon={item.icon}
+            title={item.title}
+            detail={item.about}
             onPress={() => router.push(item.href)}
-          >
-            <View style={{ paddingVertical: 6 }}>
-              <TitleRow title={item.title} right={<Meta>›</Meta>} />
-              <Meta>{item.about}</Meta>
-            </View>
-          </Pressable>
+          />
         ))}
       </Card>
     </>
@@ -339,6 +423,13 @@ const APPEARANCES: { value: Appearance; label: string }[] = [
   { value: 'dark', label: 'Dark' },
 ];
 
+const START_TAB_OPTIONS: { value: StartTab; label: string }[] = [
+  { value: 'index', label: 'Needs you' },
+  { value: 'runs', label: 'Runs' },
+  { value: 'overseer', label: 'Overseer' },
+  { value: 'review', label: 'Review' },
+];
+
 function AppSection() {
   const { prefs, update } = useSettings();
   return (
@@ -346,21 +437,90 @@ function AppSection() {
       <SectionLabel>App</SectionLabel>
       <Card>
         <Title>Appearance</Title>
-        <Row>
-          {APPEARANCES.map((a) => (
-            <Button
-              key={a.value}
-              label={a.label}
-              tone={prefs.appearance === a.value ? 'primary' : 'plain'}
-              onPress={() => update((p) => ({ ...p, appearance: a.value }))}
-            />
-          ))}
-        </Row>
+        <Segments
+          options={APPEARANCES}
+          value={prefs.appearance}
+          onChange={(value) => update((p) => ({ ...p, appearance: value }))}
+        />
+        <Title>Open to</Title>
+        <Meta>
+          The tab Dispatch shows at launch. A notification still opens what it
+          was about.
+        </Meta>
+        <Segments
+          options={START_TAB_OPTIONS}
+          value={prefs.startTab}
+          onChange={(value) => update((p) => ({ ...p, startTab: value }))}
+        />
         <Toggle
           label="Haptics"
           detail="A tap of feedback when an answer is sent or something fails."
           value={prefs.haptics}
           onChange={(value) => update((p) => ({ ...p, haptics: value }))}
+        />
+        <Toggle
+          label="Show archived runs"
+          detail="List archived runs on the Runs tab instead of hiding them."
+          value={prefs.showArchived}
+          onChange={(value) => update((p) => ({ ...p, showArchived: value }))}
+        />
+      </Card>
+    </>
+  );
+}
+
+function HelpSection() {
+  const { paired, macs, status } = useRemote();
+  const { update } = useSettings();
+  const share = () =>
+    void Share.share({
+      message: diagnosticsText({
+        version: Constants.expoConfig?.version ?? '—',
+        build: Constants.expoConfig?.ios?.buildNumber ?? null,
+        ios: String(Platform.Version),
+        mac: paired?.daemonName ?? null,
+        link: statusText(status),
+        relay: paired === null ? null : relayHost(paired.relay),
+        pairedMacs: macs.length,
+      }),
+    });
+  const reset = () =>
+    Alert.alert(
+      'Reset settings?',
+      'Notifications turn off, and appearance, haptics and the rest go back to how they started. Your paired Macs stay.',
+      [
+        { text: 'Not now', style: 'cancel' },
+        {
+          text: 'Reset',
+          style: 'destructive',
+          onPress: () => update(() => DEFAULT_PREFS),
+        },
+      ]
+    );
+  return (
+    <>
+      <SectionLabel>Help</SectionLabel>
+      <Card>
+        <LinkRow
+          icon={ROW_ICONS.help}
+          title="Report a problem"
+          detail="Opens a new issue on GitHub"
+          onPress={() => void Linking.openURL(ISSUES_URL)}
+        />
+        <LinkRow
+          icon={ROW_ICONS.share}
+          title="Share diagnostics"
+          detail="Versions and link state, to paste into a report. No keys."
+          chevron={false}
+          onPress={share}
+        />
+        <LinkRow
+          icon={ROW_ICONS.reset}
+          tone="red"
+          title="Reset settings"
+          chevron={false}
+          danger
+          onPress={reset}
         />
       </Card>
     </>
@@ -370,12 +530,22 @@ function AppSection() {
 function AboutSection() {
   const { paired } = useRemote();
   const version = Constants.expoConfig?.version ?? '—';
-  const relay = paired === null ? null : paired.relay.replace(/^wss?:\/\//, '');
+  const build = Constants.expoConfig?.ios?.buildNumber;
+  const relay = paired === null ? null : relayHost(paired.relay);
   return (
     <>
       <SectionLabel>About</SectionLabel>
       <Card>
-        <TitleRow title="Dispatch for iPhone" right={<Meta>{version}</Meta>} />
+        <TitleRow
+          title="Dispatch for iPhone"
+          right={
+            <Meta>
+              {version}
+              {build === undefined ? '' : ` (${build})`}
+            </Meta>
+          }
+        />
+        <Meta>iOS {String(Platform.Version)}</Meta>
         {relay === null ? null : <Meta>Relay: {relay}</Meta>}
         <Body muted>
           Requests go through the relay encrypted end to end. The relay sees
@@ -393,6 +563,7 @@ export default function Settings() {
       <MacSection />
       <NotificationsSection />
       <AppSection />
+      <HelpSection />
       <AboutSection />
     </ScrollView>
   );
@@ -407,4 +578,20 @@ const s = StyleSheet.create({
   },
   label: { fontFamily: font.medium, fontSize: size.body },
   detail: { fontFamily: font.regular, fontSize: size.small, lineHeight: 18 },
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 6,
+  },
+  tile: {
+    width: 30,
+    height: 30,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tileGlyph: { width: 18, height: 18 },
+  chevron: { fontFamily: font.regular, fontSize: size.heading },
 });
