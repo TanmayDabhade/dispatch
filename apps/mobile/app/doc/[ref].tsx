@@ -1,5 +1,4 @@
 import type { ApiClient } from '@dispatch/client';
-import * as Haptics from 'expo-haptics';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -12,6 +11,7 @@ import {
 } from 'react-native';
 
 import { type DocBlock, docBlocks, docChip } from '../../src/docs';
+import { buzz } from '../../src/haptics';
 import { useLive } from '../../src/live';
 import { useRemote } from '../../src/remote';
 import { font, size, useColours } from '../../src/theme';
@@ -110,7 +110,7 @@ export default function DocScreen() {
     setBusy(true);
     try {
       await client.markDocReviewed(ref);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      buzz('success');
       await live.refresh();
     } catch (err) {
       Alert.alert(

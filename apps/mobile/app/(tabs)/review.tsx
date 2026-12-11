@@ -1,9 +1,9 @@
 import type { ApiClient, MergeQueueEntry, RunMeta } from '@dispatch/client';
-import * as Haptics from 'expo-haptics';
 import { router, useNavigation } from 'expo-router';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Alert, FlatList, Pressable, RefreshControl, Text } from 'react-native';
 
+import { buzz } from '../../src/haptics';
 import { useLive } from '../../src/live';
 import {
   canRecheck,
@@ -78,9 +78,9 @@ export default function Review() {
     setBusy(true);
     try {
       await what(client);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      buzz('success');
     } catch (err) {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      buzz('warning');
       Alert.alert(
         'That did not work',
         err instanceof Error ? err.message : String(err)

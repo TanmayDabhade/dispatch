@@ -1,5 +1,4 @@
 import type { ApiClient, RunMeta } from '@dispatch/client';
-import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -13,6 +12,7 @@ import {
   View,
 } from 'react-native';
 
+import { buzz } from '../../src/haptics';
 import { useLive } from '../../src/live';
 import { useRemote } from '../../src/remote';
 import { byRecency, isLive, runStatus, stateText } from '../../src/runs';
@@ -78,10 +78,10 @@ export default function TaskScreen() {
     setBusy(true);
     try {
       await what(client);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      buzz('success');
       return true;
     } catch (err) {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      buzz('warning');
       Alert.alert(
         'That did not work',
         err instanceof Error ? err.message : String(err)
