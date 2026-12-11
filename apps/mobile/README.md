@@ -33,7 +33,7 @@ moon run mobile:theme
 Then pair: on the Mac open Dispatch › Settings › Devices and choose **Show
 code** under iPhone (or run `dispatch phone pair` in your project), and scan the
 code from the app. A phone can pair with several Macs and switch between them in
-the Mac tab. Until the hosted relay is up, run one locally and point the daemon
+the More tab. Until the hosted relay is up, run one locally and point the daemon
 at it:
 
 ```sh
@@ -46,13 +46,25 @@ DISPATCH_REMOTE_RELAY=ws://<your-mac's-ip>:8080 dispatchd
 - **Needs you:** tool approvals, scope requests, questions, and the Overseer's
   proposed actions. The tab's badge counts them.
 - **Runs:** the tasks ready to start, each with Start, then live runs, each with
-  its log and a cancel button. **New** writes a task: the first line is its
-  title, and Save and start runs it straight away.
+  its log. **New** writes a task: the first line is its title, and Save and
+  start runs it straight away. **Tasks** lists the whole board.
+- **A run:** Stop (the agent finishes its step and commits) or Cancel while it
+  is live; once finished, Merge, Open PR, Send back with a note for the agent to
+  pick up, or Discard; Archive takes a finished run off the Runs list.
 - **Overseer:** the Mac's current Overseer conversation, streaming as it writes,
   with cards to confirm its actions and allow its tool calls.
-- **Review:** finished runs to merge or discard, and the merge queue.
-- **Mac:** connection status, switching between paired Macs, pairing another,
-  and forgetting one.
+- **Review:** the merge queue, with Remove and (for a merge held on your
+  checkout) Try again; then finished runs to merge or discard, with Merge all
+  when there are several; then what the queue merged or failed lately.
+- **More:** Tasks, Milestones and Docs to browse, then connection status,
+  switching between paired Macs, pairing another, and forgetting one.
+  - **Tasks:** every task, searchable, as Open, Done or All. A task shows its
+    description, runs and comments; you can comment, start a ready task, or mark
+    a draft ready.
+  - **Milestones:** each fan-out's state, what has landed and what it spent. A
+    milestone lists its tasks wave by wave, with Start, Pause, Resume and Stop.
+  - **Docs:** team docs, your own, or the unreviewed ones, with search. A doc
+    reads a page at a time, with Mark reviewed when it has changes.
 
 ## Send a page from Safari
 

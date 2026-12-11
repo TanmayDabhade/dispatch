@@ -161,6 +161,46 @@ export function Row({ children }: { children: ReactNode }) {
   return <View style={styles.row}>{children}</View>;
 }
 
+/** A row of choices, one picked, like iOS's segmented control: the views of
+ *  a list (Open, Done, All). */
+export function Segments<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: ReadonlyArray<{ value: T; label: string }>;
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const c = useColours();
+  return (
+    <View
+      accessibilityRole="tablist"
+      style={[styles.segments, { backgroundColor: c.surface2 }]}
+    >
+      {options.map((option) => {
+        const on = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            onPress={() => onChange(option.value)}
+            style={[
+              styles.segment,
+              on ? { backgroundColor: c.surface, borderColor: c.border } : null,
+            ]}
+          >
+            <Text style={[styles.buttonText, { color: on ? c.text : c.text3 }]}>
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 /** What to show while the link is not ready, or null once it is. */
 export function ConnectionNotice() {
   const { status, retry } = useRemote();
@@ -269,4 +309,26 @@ export const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   empty: { textAlign: 'center', marginTop: 48, marginHorizontal: 32 },
+  segments: {
+    flexDirection: 'row',
+    borderRadius: radius.lg,
+    padding: 2,
+    gap: 2,
+  },
+  segment: {
+    flex: 1,
+    alignItems: 'center',
+    borderRadius: radius.lg - 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'transparent',
+    paddingVertical: 6,
+  },
+  input: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.lg,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    fontFamily: font.regular,
+    fontSize: size.body,
+  },
 });

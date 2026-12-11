@@ -103,7 +103,7 @@ export default function PairScreen() {
           ) : macs.length === 0 ? null : (
             <Body muted>
               It joins the {macs.length === 1 ? 'Mac' : 'Macs'} this phone
-              already knows; switch between them in the Mac tab.
+              already knows; switch between them in the More tab.
             </Body>
           )}
           <Body muted>Name this phone</Body>

@@ -9,18 +9,54 @@ import {
   Chip,
   Meta,
   Row,
+  SectionLabel,
   Title,
   TitleRow,
 } from '../../src/ui';
 
-// The Macs this phone is paired with: which one the app is talking to, a tap
-// to switch to another, pairing one more, and forgetting one.
+// The More tab: the rest of the board to browse (every task, milestones,
+// docs), then the Macs this phone is paired with: which one the app is
+// talking to, a tap to switch to another, pairing one more, and forgetting
+// one.
+
+/** The screens a tap away from here, in the order the desktop's sidebar
+ *  lists them. */
+const BROWSE = [
+  { href: '/tasks', title: 'Tasks', about: 'Every task, searchable' },
+  {
+    href: '/milestones',
+    title: 'Milestones',
+    about: 'Fan-outs, what landed, what they spent',
+  },
+  {
+    href: '/docs',
+    title: 'Docs',
+    about: 'Specs and plans, to read and review',
+  },
+] as const;
 
 export default function Settings() {
   const { paired, macs, status, switchTo, forget, retry } = useRemote();
   const connected = status.kind === 'ready';
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+      <SectionLabel>Browse</SectionLabel>
+      <Card>
+        {BROWSE.map((item) => (
+          <Pressable
+            key={item.href}
+            accessibilityRole="link"
+            onPress={() => router.push(item.href)}
+          >
+            <View style={{ paddingVertical: 6 }}>
+              <TitleRow title={item.title} right={<Meta>›</Meta>} />
+              <Meta>{item.about}</Meta>
+            </View>
+          </Pressable>
+        ))}
+      </Card>
+
+      <SectionLabel>Your Mac</SectionLabel>
       <Card>
         <TitleRow
           title={paired?.daemonName ?? 'No Mac paired'}
