@@ -1,31 +1,27 @@
 import type { ApiClient } from '@dispatch/client';
 import { Tabs } from 'expo-router';
-import { type ColorValue, Image, type ImageSourcePropType } from 'react-native';
+import { type ColorValue, Image } from 'react-native';
 
-import botIcon from '../../assets/icons/bot.png';
-import gitMergeIcon from '../../assets/icons/git-merge.png';
-import historyIcon from '../../assets/icons/history.png';
-import inboxIcon from '../../assets/icons/inbox.png';
-import settingsIcon from '../../assets/icons/settings.png';
+import { TAB_ICONS, type TabGlyph } from '../../src/icons';
 import { useLive } from '../../src/live';
 import { font, size, useColours } from '../../src/theme';
 
 interface TabIconProps {
   color: ColorValue;
   size: number;
+  focused: boolean;
 }
 
 const countOpen = (client: ApiClient) =>
   client.openDecisions().then((r) => r.items.length);
 
-// A tab's icon, drawn in the colour the tab bar hands it. The images are the
-// Lucide icons the desktop sidebar uses (lucide.dev, ISC), as PNGs so the app
-// needs no SVG library; tintColor replaces their black.
-function tabIcon(source: ImageSourcePropType) {
-  return function TabIcon({ color, size: side }: TabIconProps) {
+// A tab's icon in the colour the tab bar hands it, at the heavier weight
+// while its tab is selected (src/icons.ts).
+function tabIcon(glyph: TabGlyph) {
+  return function TabIcon({ color, size: side, focused }: TabIconProps) {
     return (
       <Image
-        source={source}
+        source={focused ? glyph.active : glyph.idle}
         style={{ width: side, height: side, tintColor: color }}
       />
     );
@@ -34,11 +30,11 @@ function tabIcon(source: ImageSourcePropType) {
 
 // Made once, so a re-render of the layout does not remount the icons.
 const ICONS = {
-  needsYou: tabIcon(inboxIcon),
-  runs: tabIcon(historyIcon),
-  overseer: tabIcon(botIcon),
-  review: tabIcon(gitMergeIcon),
-  settings: tabIcon(settingsIcon),
+  needsYou: tabIcon(TAB_ICONS.needsYou),
+  runs: tabIcon(TAB_ICONS.runs),
+  overseer: tabIcon(TAB_ICONS.overseer),
+  review: tabIcon(TAB_ICONS.review),
+  settings: tabIcon(TAB_ICONS.settings),
 };
 
 export default function TabsLayout() {
