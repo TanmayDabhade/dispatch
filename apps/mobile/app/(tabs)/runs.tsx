@@ -29,7 +29,8 @@ import {
 } from '../../src/ui';
 
 // Starting and watching work. The tasks ready to start come first, each with
-// Start; then live runs, then the newest. New opens a task typed here.
+// Start; then live runs, then the newest. New opens a task typed here, and
+// Tasks the whole board as a list.
 
 /** Ready tasks shown before "more on your Mac"; the phone starts the next
  *  few, the board is where the queue gets sorted. */
@@ -37,8 +38,13 @@ const READY_SHOWN = 5;
 
 type ReadyTask = Awaited<ReturnType<ApiClient['fetchReadyTaskList']>>[number];
 
+// Archived runs stay reachable from their link but leave the list, as on the
+// desktop's Runs page.
 const loadRuns = async (client: ApiClient) =>
-  (await client.fetchRuns()).slice().sort(byRecency).slice(0, 50);
+  (await client.fetchRuns())
+    .filter((run) => run.archivedAt === undefined)
+    .sort(byRecency)
+    .slice(0, 50);
 
 const loadReady = (client: ApiClient) => client.fetchReadyTaskList();
 
@@ -70,24 +76,30 @@ function ReadyRow({
   onStart: () => void;
 }) {
   return (
-    <Card>
-      <TitleRow
-        title={task.meta.title}
-        right={
-          <Button
-            label={starting ? 'Starting…' : 'Start'}
-            tone="primary"
-            disabled={starting}
-            onPress={onStart}
-          />
-        }
-      />
-      <Meta>
-        {task.readiness === undefined
-          ? task.meta.id
-          : `${task.meta.id} · ${task.readiness.label}`}
-      </Meta>
-    </Card>
+    <Pressable
+      onPress={() =>
+        router.push({ pathname: '/task/[id]', params: { id: task.meta.id } })
+      }
+    >
+      <Card>
+        <TitleRow
+          title={task.meta.title}
+          right={
+            <Button
+              label={starting ? 'Starting…' : 'Start'}
+              tone="primary"
+              disabled={starting}
+              onPress={onStart}
+            />
+          }
+        />
+        <Meta>
+          {task.readiness === undefined
+            ? task.meta.id
+            : `${task.meta.id} · ${task.readiness.label}`}
+        </Meta>
+      </Card>
+    </Pressable>
   );
 }
 
@@ -101,6 +113,18 @@ export default function Runs() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
+      headerLeft: () => (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="All tasks"
+          onPress={() => router.push('/tasks')}
+          style={{ paddingHorizontal: 16 }}
+        >
+          <Text style={{ color: c.accentInk, fontFamily: font.medium }}>
+            Tasks
+          </Text>
+        </Pressable>
+      ),
       headerRight: () => (
         <Pressable
           accessibilityRole="button"
@@ -160,9 +184,13 @@ export default function Runs() {
                 />
               ))}
               {more > 0 ? (
-                <View style={{ marginHorizontal: 18, marginTop: 10 }}>
-                  <Meta>{`${more} more ready on your Mac`}</Meta>
-                </View>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => router.push('/tasks')}
+                  style={{ marginHorizontal: 18, marginTop: 10 }}
+                >
+                  <Meta>{`${more} more ready · see all tasks`}</Meta>
+                </Pressable>
               ) : null}
               {runs.length === 0 ? null : <SectionLabel>Runs</SectionLabel>}
             </>
