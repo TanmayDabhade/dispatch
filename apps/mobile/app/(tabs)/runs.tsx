@@ -37,8 +37,13 @@ const READY_SHOWN = 5;
 
 type ReadyTask = Awaited<ReturnType<ApiClient['fetchReadyTaskList']>>[number];
 
+// Archived runs stay reachable from their link but leave the list, as on the
+// desktop's Runs page.
 const loadRuns = async (client: ApiClient) =>
-  (await client.fetchRuns()).slice().sort(byRecency).slice(0, 50);
+  (await client.fetchRuns())
+    .filter((run) => run.archivedAt === undefined)
+    .sort(byRecency)
+    .slice(0, 50);
 
 const loadReady = (client: ApiClient) => client.fetchReadyTaskList();
 
